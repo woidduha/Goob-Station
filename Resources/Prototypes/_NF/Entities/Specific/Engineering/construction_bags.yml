@@ -48,7 +48,7 @@
           - CableCoil
           - RawMaterial
           - PartBase
-# CorvaxGoob-changes-start:
+# CorvaxGoob start
           - SalvageScrap
           - Ingot
           - SheetPlasma
@@ -62,7 +62,7 @@
           - DoorElectronics
           - ApcElectronics
           - Flatpack
-# CorvaxGoob-changes end.
+# CorvaxGoob end
     - type: Dumpable
     - type: ItemToggle
       soundActivate:
