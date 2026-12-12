@@ -126,7 +126,7 @@ public sealed partial class StoreMenu : DefaultWindow
 
     private void AddListingGui(ListingDataWithCostModifiers listing)
     {
-        // CorvaxGoob: search across all categories when SearchBar has text
+        // Corvaxgoob
         if (string.IsNullOrWhiteSpace(SearchBar.Text) && !listing.Categories.Contains(CurrentCategory))
             return;
 
@@ -168,7 +168,6 @@ public sealed partial class StoreMenu : DefaultWindow
     private string GetListingPriceString(ListingDataWithCostModifiers listing)
     {
         var text = string.Empty;
-
         if (listing.Cost.Count < 1)
             text = Loc.GetString("store-currency-free");
         else
@@ -179,7 +178,6 @@ public sealed partial class StoreMenu : DefaultWindow
                 text += Loc.GetString("store-ui-price-display", ("amount", amount), ("currency", Loc.GetString(currency.DisplayName, ("amount", amount))));
             }
         }
-
         return text.TrimEnd();
     }
 
@@ -220,7 +218,6 @@ public sealed partial class StoreMenu : DefaultWindow
 
         if (allCategories.All(category => category.ID != CurrentCategory))
             CurrentCategory = string.Empty;
-
         if (CurrentCategory == string.Empty && allCategories.Count > 0)
             CurrentCategory = allCategories.First().ID;
 
@@ -240,7 +237,7 @@ public sealed partial class StoreMenu : DefaultWindow
                 StyleClasses = { "OpenBoth" }
             };
 
-            if (proto.Evil)
+            if (proto.Evil) // Goobstation
                 catButton.AddStyleClass(StyleClass.Negative);
 
             catButton.OnPressed += args => OnCategoryButtonPressed?.Invoke(args, catButton.Id);

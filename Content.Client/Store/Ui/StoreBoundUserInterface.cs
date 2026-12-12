@@ -10,7 +10,7 @@ namespace Content.Client.Store.Ui;
 [UsedImplicitly]
 public sealed class StoreBoundUserInterface : BoundUserInterface
 {
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!; // Corvaxgoob changes
 
     [ViewVariables] private StoreMenu? _menu;
     [ViewVariables] private string _search = string.Empty;
@@ -21,13 +21,12 @@ public sealed class StoreBoundUserInterface : BoundUserInterface
     protected override void Open()
     {
         base.Open();
-        IoCManager.InjectDependencies(this); // Внедрение зависимостей для BUI
+        IoCManager.InjectDependencies(this); // Corvaxgoob changes
 
         _menu = this.CreateWindow<StoreMenu>();
         if (EntMan.TryGetComponent<StoreComponent>(Owner, out var store))
             _menu.Title = Loc.GetString(store.Name);
 
-        // Инициализация обработчиков событий меню (покупка, категории, снятие средств, поиск, возврат)
         _menu.OnListingButtonPressed += (_, listing) => SendMessage(new StoreBuyListingMessage(listing.ID));
         _menu.OnCategoryButtonPressed += (_, category) => { _menu.CurrentCategory = category; _menu?.UpdateListing(); };
         _menu.OnWithdrawAttempt += (_, type, amount) => SendMessage(new StoreRequestWithdrawMessage(type, amount));
@@ -51,6 +50,7 @@ public sealed class StoreBoundUserInterface : BoundUserInterface
     private void UpdateListingsWithSearchFilter()
     {
         if (_menu == null) return;
+
         var filteredListings = new HashSet<ListingDataWithCostModifiers>(_listings);
         if (!string.IsNullOrEmpty(_search))
         {

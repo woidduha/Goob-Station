@@ -130,7 +130,7 @@
   - type: Damageable
     damageContainer: InorganicMetaphysical
     damageModifierSet: EntropicColossus
-  # CorvaxGoob: removed Bloodstream so colossus doesn't bleed
+  # Corvaxgoob
   - type: MobState
     allowedStates:
     - Alive

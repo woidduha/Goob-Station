@@ -334,7 +334,7 @@
   components:
   - type: Item
     size: Ginormous
-    sprite: Objects/Storage/Briefcases/briefcase_brown.rsi # CorvaxGoob: use valid briefcase_brown.rsi without missing muzzle PNGs
+    sprite: Objects/Storage/Briefcases/briefcase_brown.rsi # CorvaxGoob
     inhandVisuals:
       left:
         - sprite: Objects/Storage/Briefcases/briefcase_brown.rsi
@@ -343,7 +343,7 @@
         - sprite: Objects/Storage/Briefcases/briefcase_brown.rsi
           state: inhand-right
   - type: Sprite
-    sprite: Objects/Storage/Briefcases/briefcase_brown.rsi
+    sprite: Objects/Storage/Briefcases/briefcase_brown.rsi # CorvaxGoob
     state: icon
   - type: Gun
     fireRate: 9
@@ -352,9 +352,9 @@
     availableModes:
     - FullAuto
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/silenced.ogg # CorvaxGoob: silenced gunshot
+      path: /Audio/Weapons/Guns/Gunshots/silenced.ogg # CorvaxGoob
   - type: ChamberMagazineAmmoProvider
-    boltClosed: null # CorvaxGoob: prevent switching sprite state to non-existent bolt-closed/bolt-open
+    boltClosed: null # Corvaxgoob
     autoEject: false
   - type: StaticPrice
     price: 5000

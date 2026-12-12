@@ -8,12 +8,11 @@ using Content.Shared.Climbing.Components;
 using Content.Shared.Climbing.Events;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Maps;
-using Content.Shared.Movement.Pulling.Components;
-using Content.Shared.Movement.Pulling.Events;
-using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.Movement.Pulling.Components; // Corvaxgoob
+using Content.Shared.Movement.Pulling.Systems; // Corvaxgoob
 using Content.Shared.Physics;
 using Content.Shared.Popups;
-using Content.Shared.Pulling.Events;
+using Content.Shared.Pulling.Events; // Corvaxgoob
 using Content.Shared.Stealth;
 using Content.Shared.StepTrigger.Systems;
 using Content.Shared.Stealth.Components;
@@ -31,7 +30,9 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Doors.Components;
 using Content.Shared.Conveyor;
 using Robust.Shared.Physics.Events;
+using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Systems;
 
 namespace Content.Goobstation.Shared.FloorGoblin;
 
@@ -49,7 +50,7 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private TileSystem _tile = default!;
     [Dependency] private SharedStealthSystem _stealth = default!;
-    [Dependency] private PullingSystem _pulling = default!;
+    [Dependency] private PullingSystem _pulling = default!; // Corvaxgoob
 
     public override void Initialize()
     {
@@ -61,18 +62,20 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
         SubscribeLocalEvent<CrawlUnderFloorComponent, MoveEvent>(OnMove);
         SubscribeLocalEvent<CrawlUnderFloorComponent, PreventCollideEvent>(OnPreventCollision);
         SubscribeLocalEvent<CrawlUnderFloorComponent, AttackAttemptEvent>(OnAttemptAttack);
-        SubscribeLocalEvent<CrawlUnderFloorComponent, StartPullAttemptEvent>(OnAttemptPull);
+        SubscribeLocalEvent<CrawlUnderFloorComponent, StartPullAttemptEvent>(OnAttemptPull); // Corvaxgoob
         SubscribeLocalEvent<AttackAttemptEvent>(OnAnyAttackAttempt);
         SubscribeLocalEvent<CrawlUnderFloorComponent, StepTriggerAttemptEvent>(OnStepTriggerAttempt);
         SubscribeLocalEvent<CrawlUnderFloorComponent, HeavyAttackTargetAttemptEvent>(OnHeavyAttackTargetAttempt);
     }
 
+    // Corvaxgoob
     private void OnAttemptPull(EntityUid uid, CrawlUnderFloorComponent comp, StartPullAttemptEvent args)
     {
         if (IsHidden(uid, comp) && !IsOnSubfloor(uid))
             args.Cancel();
     }
 
+    // Corvaxgoob
     private void StopPullingIfActive(EntityUid uid)
     {
         if (TryComp<PullerComponent>(uid, out var puller)
@@ -92,7 +95,7 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
         if (!_net.IsClient)
         {
             EnableSneakMode(uid, component);
-            SetStealth(uid, !IsOnSubfloor(uid));
+            SetStealth(uid, !IsOnSubfloor(uid)); // We use stealth component for allowing medhuds and such to be hidden, terrible solution, couldn't think of anything better.
         }
     }
 
@@ -136,7 +139,6 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
 
         args.Handled = result;
     }
-
     private void OnAttemptClimb(EntityUid uid, CrawlUnderFloorComponent component, ref AttemptClimbEvent args)
     {
         if (component.Enabled)
@@ -157,8 +159,10 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
 
     private void OnMove(EntityUid uid, CrawlUnderFloorComponent comp, ref MoveEvent args)
     {
+        // Just update the crawl state based on whether we're enabled
         ProcessCrawlStateChange(uid, comp, comp.Enabled);
     }
+
 
     private void OnAttemptAttack(EntityUid uid, CrawlUnderFloorComponent comp, AttackAttemptEvent args)
     {
@@ -183,22 +187,26 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
         if (HasComp<CrawlUnderFloorComponent>(ev.Target))
             ev.Cancel();
     }
+
     private void OnPreventCollision(EntityUid uid, CrawlUnderFloorComponent component, ref PreventCollideEvent args)
     {
         var otherUid = args.OtherEntity;
 
+        // Always prevent collision with mobs
         if (HasComp<MobStateComponent>(otherUid))
         {
             args.Cancelled = true;
             return;
         }
 
+        // Handle airlocks - allow phasing in stealth mode
         if (HasComp<AirlockComponent>(otherUid) && component.Enabled)
         {
             args.Cancelled = true;
             return;
         }
 
+        // Handle conveyor belts - allow phasing in stealth mode
         if (HasComp<ConveyorComponent>(otherUid) && component.Enabled)
         {
             args.Cancelled = true;
@@ -249,9 +257,9 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
         component.ChangedFixtureLayers.Clear();
         return true;
     }
-
     public bool IsOnCollidingTile(EntityUid uid)
     {
+        // If we're under the floor, don't consider any tiles as colliding
         if (TryComp<CrawlUnderFloorComponent>(uid, out var crawlComp) &&
             crawlComp.Enabled &&
             !IsOnSubfloor(uid))
@@ -259,6 +267,7 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
             return false;
         }
 
+        // Standard collision check for tiles
         if (!TryGetCurrentTile(uid, out var tileRef, out _) || tileRef.Tile.IsEmpty)
             return false;
 
@@ -283,7 +292,7 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
     }
 
     public bool IsHidden(EntityUid uid, CrawlUnderFloorComponent comp)
-        => comp.Enabled;
+        => comp.Enabled; // No longer check for subfloor, just check if crawling is enabled
 
     private void HandleCrawlTransition(EntityUid uid, bool wasOnSubfloor, bool isOnSubfloor, CrawlUnderFloorComponent comp, bool causedByTileChange)
     {
@@ -333,11 +342,13 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
 
     private void UpdateCollisionMask(EntityUid uid, bool stealthMode)
     {
-        if (!TryComp(uid, out FixturesComponent? fixtures))
+        if (!TryComp<FixturesComponent>(uid, out var fixtures))
             return;
 
         if (stealthMode)
         {
+            // In stealth mode, set to SmallMob collision to maintain some physics
+            // while still allowing phasing through most objects
             foreach (var (id, fixture) in fixtures.Fixtures)
             {
                 _physics.SetCollisionMask(uid, id, fixture, (int)CollisionGroup.SmallMobMask, fixtures);
@@ -346,6 +357,7 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
         }
         else
         {
+            // In normal mode, use standard mob collision
             foreach (var (id, fixture) in fixtures.Fixtures)
             {
                 _physics.SetCollisionMask(uid, id, fixture, (int)CollisionGroup.MobMask, fixtures);
@@ -358,30 +370,34 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
 
     private void SetStealth(EntityUid uid, bool enabled)
     {
+        // Update collision mask based on stealth state
         UpdateCollisionMask(uid, enabled);
 
+        // Evil hud overlay hiding shitcode that hijacks StealthComponent
         if (enabled)
         {
-            StopPullingIfActive(uid);
+            StopPullingIfActive(uid); // Corvaxgoob
 
             var stealth = EnsureComp<StealthComponent>(uid);
             if (!stealth.Enabled)
             {
                 _stealth.SetEnabled(uid, true);
-                _stealth.SetVisibility(uid, -1f, stealth);
+                _stealth.SetVisibility(uid, -1f, stealth); // Corvaxgoob
                 Dirty(uid, stealth);
             }
         }
         else
         {
-            if (TryComp(uid, out StealthComponent? stealth) && stealth.Enabled)
+            if (TryComp<StealthComponent>(uid, out var stealth) && stealth.Enabled)
             {
-                _stealth.SetVisibility(uid, 1f, stealth);
+                _stealth.SetVisibility(uid, 1f, stealth); // Corvaxgoob
                 _stealth.SetEnabled(uid, false);
                 Dirty(uid, stealth);
             }
         }
     }
+
+
 
     private void RefreshCrawlSubfloorState(EntityUid uid, CrawlUnderFloorComponent comp, bool causedByTileChange)
     {
@@ -417,5 +433,3 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
         return true;
     }
 }
-
-

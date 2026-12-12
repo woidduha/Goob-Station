@@ -1,4 +1,6 @@
-# Not parenting this shit to BaseItem cause i dont want this to be an item.
+
+
+# Not parenting this to BaseItem cause i dont want this to be an item.
 - type: entity
   id: PartColossus
   name: "Colossus body part"
@@ -38,20 +40,20 @@
       collection: MetalThud
   - type: BodyPart
     partComposition: Inorganic
-  - type: SurgeryTool # Shitmed Change
+  - type: SurgeryTool # Med Change
     startSound:
       path: /Audio/_Shitmed/Medical/Surgery/organ1.ogg
     endSound:
       path: /Audio/_Shitmed/Medical/Surgery/organ2.ogg
   - type: Gibbable
-  - type: Boneless # CorvaxGoob: prevent bone fractures on colossus
+  - type: Boneless # Corvaxgoob
   - type: ContainerContainer
     containers:
       bodypart: !type:Container
         ents: [ ]
-      Wounds: !type:Container # Shitmed Change
+      Wounds: !type:Container # Med Change
         ents: [ ]
-      Bone: !type:Container # Shitmed Change
+      Bone: !type:Container # Med Change
         ents: [ ]
   - type: Appearance
   - type: StaticPrice
@@ -103,6 +105,7 @@
     - id: CosmicCultMindSink
       amount: 1
 
+
 - type: entity
   id: ChestColossus
   name: colossus chest
@@ -121,12 +124,12 @@
     state: "chest"
   - type: BodyPart
     partType: Chest
-    # Shitmed Change Start
+    # Med Change Start
     toolName: "a chest"
     containerName: "chest_slot"
-  - type: Woundable # CorvaxGoob: disable wounds/bleed while keeping damage relay intact
-    allowWounds: false
-    canBleed: false
+  - type: Woundable
+    allowWounds: false # Corvaxgoob
+    canBleed: false # Corvaxgoob
     damageContainer: InorganicMetaphysical
     integrity: 450
     integrityCap: 450
@@ -142,9 +145,9 @@
   - type: ContainerContainer
     containers:
       chest_slot: !type:ContainerSlot { }
-      Wounds: !type:Container # Shitmed Change
+      Wounds: !type:Container # Med Change
         ents: [ ]
-      Bone: !type:Container # Shitmed Change
+      Bone: !type:Container # Med Change
         ents: [ ]
 
 - type: body

@@ -55,8 +55,8 @@
   components:
   - type: AutoImplant
     implants:
-    - FreedomImplant
-    - DeathAcidifierImplant
+    - FreedomImplant # Corvaxgoob
+    - DeathAcidifierImplant # Corvaxgoob
   - type: MimePowers
     preventWriting: true
   - type: RandomHumanoidAppearance

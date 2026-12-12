@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Goobstation.Common.Movement;
-using Content.Goobstation.Shared.Blob.Components;
+using Content.Goobstation.Shared.Blob.Components; // Corvaxgoob
 using Content.Shared.Damage.Events;
 using Content.Shared._EinsteinEngines.Flight.Events;
 using Content.Shared.Bed.Sleep;
@@ -30,6 +30,7 @@ using Robust.Shared.Player;
 using Robust.Shared.Timing;
 using System.Numerics;
 using Content.Shared.Movement.Events;
+using Content.Shared._CorvaxGoob.Surrender;
 
 namespace Content.Goobstation.Shared.Sprinting;
 public abstract partial class SharedSprintingSystem : EntitySystem
@@ -63,6 +64,7 @@ public abstract partial class SharedSprintingSystem : EntitySystem
         SubscribeLocalEvent<CuffableComponent, SprintAttemptEvent>(OnCuffableSprintAttempt);
         SubscribeLocalEvent<MechPilotComponent, SprintAttemptEvent>(OnMechPilotSprintAttempt);
         SubscribeLocalEvent<StandingStateComponent, SprintAttemptEvent>(OnStandingStateSprintAttempt);
+        SubscribeLocalEvent<SurrenderComponent, SprintAttemptEvent>(OnSurrendedSprintAttempt); // CorvaxGoob-Surrender
         SubscribeLocalEvent<BuckleComponent, SprintAttemptEvent>(OnBuckleSprintAttempt);
         SubscribeLocalEvent<SprinterComponent, EntityZombifiedEvent>(OnZombified);
         SubscribeLocalEvent<SprinterComponent, DisarmedEvent>(OnDisarm);
@@ -106,7 +108,7 @@ public abstract partial class SharedSprintingSystem : EntitySystem
         if (!ent.Comp.IsSprinting)
             return;
 
-        // CorvaxGoob: apply 0.5x sprint speed dynamically while blob-zombified without mutating SprintSpeedMultiplier
+        // Corvaxgoob
         var multiplier = HasComp<ZombieBlobComponent>(ent)
             ? ent.Comp.SprintSpeedMultiplier * 0.5f
             : ent.Comp.SprintSpeedMultiplier;
@@ -202,6 +204,12 @@ public abstract partial class SharedSprintingSystem : EntitySystem
         args.Cancel();
     }
 
+    // CorvaxGoob-Surrender
+    private void OnSurrendedSprintAttempt(Entity<SurrenderComponent> entity, ref SprintAttemptEvent args)
+    {
+        args.Cancel();
+    }
+
     private void OnBuckleSprintAttempt(EntityUid uid, BuckleComponent component, ref SprintAttemptEvent args)
     {
         if (component.BuckledTo == null
@@ -286,8 +294,7 @@ public abstract partial class SharedSprintingSystem : EntitySystem
 
     private void OnZombified(EntityUid uid, SprinterComponent component, ref EntityZombifiedEvent args)
     {
-        // CorvaxGoob: handled dynamically in OnRefreshSpeed for ZombieBlobComponent
-        if (HasComp<ZombieBlobComponent>(uid))
+        if (HasComp<ZombieBlobComponent>(uid)) // Corvaxgoob
             return;
 
         component.SprintSpeedMultiplier *= 0.5f; // We dont want super fast zombies do we?
